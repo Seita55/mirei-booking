@@ -1,0 +1,345 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>予約管理｜人生開華サロンmirei</title>
+<style>
+  :root{
+    --cream:#FBF7EE; --paper:#FFFDF8; --navy:#1F2A44; --sage:#6E8A6E;
+    --sage-l:#DDE9DB; --orange:#E69B54; --orange-l:#FAE8D0; --border:#DED3C0; --gray:#767C86;
+    --red:#A33B2A; --red-l:#FBE9E4;
+  }
+  *{box-sizing:border-box; -webkit-tap-highlight-color:transparent;}
+  body{margin:0; background:var(--cream); color:var(--navy);
+       font-family:"Hiragino Kaku Gothic ProN","Noto Sans JP",sans-serif;}
+  header{background:var(--navy); color:#fff; padding:16px 20px 12px; display:flex; align-items:flex-end; justify-content:space-between;}
+  header .shop{font-size:12px; letter-spacing:.12em; opacity:.85;}
+  header h1{font-size:20px; margin:4px 0 0;}
+  header button{background:transparent; color:#fff; border:1.5px solid rgba(255,255,255,.6); border-radius:999px;
+                padding:6px 14px; font-size:14px; font-family:inherit; cursor:pointer;}
+  main{max-width:560px; margin:0 auto; padding:14px 14px 60px;}
+  .hidden{display:none !important;}
+  .loading{text-align:center; color:var(--gray); font-size:14px; padding:40px 0;}
+  .empty{font-size:14px; color:var(--gray); background:#fff; border:1.5px dashed var(--border);
+         border-radius:12px; padding:16px; text-align:center; line-height:1.8;}
+  .empty code{display:block; margin-top:8px; font-size:13px; color:var(--navy); word-break:break-all; user-select:all;}
+  .warn{background:var(--orange-l); border:1.5px solid var(--orange); border-radius:10px; padding:10px 12px;
+        font-size:13px; line-height:1.6; margin-bottom:12px;}
+  .tabs{display:flex; gap:6px; margin-bottom:12px;}
+  .tab{flex:1; padding:10px 4px; border-radius:10px; border:1.5px solid var(--border); background:#fff;
+       font-size:14px; font-family:inherit; color:var(--navy); cursor:pointer;}
+  .tab.selected{background:var(--navy); color:#fff; border-color:var(--navy); font-weight:700;}
+  .tab .n{display:inline-block; min-width:20px; padding:0 6px; margin-left:4px; border-radius:999px;
+          background:var(--orange); color:#fff; font-size:12px; font-weight:700;}
+  .day{font-size:14px; font-weight:700; color:var(--sage); margin:16px 2px 8px;}
+  .card{background:var(--paper); border:1.5px solid var(--border); border-radius:14px; padding:14px; margin-bottom:10px;}
+  .card.st-new{border-color:var(--orange);}
+  .card.st-cancel{opacity:.6;}
+  .row1{display:flex; align-items:center; justify-content:space-between; gap:8px;}
+  .time{font-size:18px; font-weight:700;}
+  .badge{font-size:12px; font-weight:700; padding:3px 10px; border-radius:999px; white-space:nowrap;}
+  .b-new{background:var(--orange-l); color:#9A5A1C;}
+  .b-ok{background:var(--sage-l); color:#3F5E3F;}
+  .b-cancel{background:#ECECEC; color:var(--gray);}
+  .name{font-size:17px; font-weight:700; margin:8px 0 2px;}
+  .menu{font-size:14px;}
+  .meta{font-size:13px; color:var(--gray); line-height:1.8; margin-top:6px;}
+  .meta a{color:var(--navy);}
+  .note{font-size:13px; background:#fff; border-radius:8px; padding:8px 10px; margin-top:8px; white-space:pre-wrap; line-height:1.6;}
+  .alert{font-size:12px; color:var(--red); margin-top:6px;}
+  .sent{font-size:12px; color:var(--sage); margin-top:6px;}
+  .btns{display:flex; gap:8px; margin-top:12px;}
+  .btns button{flex:1; padding:12px 6px; border-radius:10px; font-size:15px; font-weight:700; font-family:inherit; cursor:pointer;}
+  .ok{background:var(--navy); color:#fff; border:none;}
+  .ng{background:#fff; color:var(--red); border:1.5px solid var(--red);}
+  .sub{background:#fff; color:var(--navy); border:1.5px solid var(--border);}
+  .overlay{position:fixed; inset:0; background:rgba(31,42,68,.45); display:flex; align-items:flex-end; justify-content:center; z-index:10;}
+  .sheet{background:#fff; width:100%; max-width:560px; border-radius:18px 18px 0 0; padding:20px 18px 28px;}
+  .sheet h3{margin:0 0 8px; font-size:17px;}
+  .sheet p{margin:0; font-size:14px; line-height:1.7;}
+  .toast{position:fixed; left:50%; bottom:24px; transform:translateX(-50%); background:var(--navy); color:#fff;
+         padding:10px 16px; border-radius:999px; font-size:14px; z-index:20; max-width:90%; text-align:center;}
+</style>
+</head>
+<body>
+<header>
+  <div>
+    <div class="shop">人生開華サロンmirei</div>
+    <h1>予約管理</h1>
+  </div>
+  <button id="reload" type="button">更新</button>
+</header>
+
+<main>
+  <div class="loading" id="loading">読み込んでいます…</div>
+  <div class="empty hidden" id="fatal"></div>
+
+  <div id="app" class="hidden">
+    <div class="warn hidden" id="warn"></div>
+    <div class="tabs">
+      <button class="tab" type="button" data-tab="todo">未確認<span class="n hidden" id="n-todo"></span></button>
+      <button class="tab" type="button" data-tab="upcoming">これから</button>
+      <button class="tab" type="button" data-tab="past">過去30日</button>
+    </div>
+    <div id="list"></div>
+  </div>
+</main>
+
+<div class="overlay hidden" id="overlay">
+  <div class="sheet">
+    <h3 id="sheet-title"></h3>
+    <p id="sheet-body"></p>
+    <div class="btns">
+      <button class="sub" type="button" id="sheet-cancel">やめる</button>
+      <button class="ok" type="button" id="sheet-ok">実行する</button>
+    </div>
+  </div>
+</div>
+<div class="toast hidden" id="toast"></div>
+
+<script src="https://static.line-scdn.net/liff/edge/2/sdk.js"></script>
+<script>
+  // ===== 設定 =====
+  var API_URL = 'https://script.google.com/macros/s/AKfycbxgKPbCTBfFSuPc0n-0B_y02KLhp_JQEP48mVxrq6tHAPvYtdcPEbdNk5Cr0togYC0D/exec';
+  var OWNER_LIFF_ID = '2012821457-Tp2mVxWk';
+  // =================
+
+  var ST = { NEW: '未確認', OK: '確定', CANCEL: 'キャンセル' };
+  var state = { data: null, tab: null, busy: false };
+
+  function $(id) { return document.getElementById(id); }
+  function show(id, on) { $(id).classList.toggle('hidden', !on); }
+  function yen(n) { return '¥' + Number(n || 0).toLocaleString(); }
+  function el(tag, cls, text) {
+    var e = document.createElement(tag);
+    if (cls) e.className = cls;
+    if (text != null) e.textContent = text;
+    return e;
+  }
+
+  function toast(msg) {
+    var t = $('toast'); t.textContent = msg; show('toast', true);
+    clearTimeout(toast.timer); toast.timer = setTimeout(function () { show('toast', false); }, 3500);
+  }
+
+  function fatal(msg, extra) {
+    show('loading', false); show('app', false);
+    var f = $('fatal'); f.textContent = msg;
+    if (extra) { var c = el('code', '', extra); f.appendChild(c); }
+    show('fatal', true);
+  }
+
+  function withTimeout(promise, ms) {
+    return new Promise(function (resolve, reject) {
+      var t = setTimeout(function () { reject(new Error('timeout')); }, ms);
+      promise.then(function (v) { clearTimeout(t); resolve(v); }, function (e) { clearTimeout(t); reject(e); });
+    });
+  }
+
+  function idToken() {
+    var dec = liff.getDecodedIDToken();
+    if (dec && dec.exp && dec.exp * 1000 < Date.now() + 60000) { location.reload(); return null; }
+    return liff.getIDToken();
+  }
+
+  function api(action, payload) {
+    var tok = idToken();
+    if (!tok) return Promise.reject(new Error('reload'));
+    payload = payload || {};
+    payload.idToken = tok;
+    return withTimeout(fetch(API_URL, {
+      method: 'POST',
+      headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+      body: JSON.stringify({ action: action, payload: payload })
+    }), 45000).then(function (r) { return r.json(); });
+  }
+
+  // ---------- 読み込み ----------
+  function load(keepTab) {
+    show('loading', !state.data);
+    return api('ownerList').then(function (res) {
+      if (!res || !res.ok) {
+        if (res && res.code === 'NOT_OWNER') {
+          fatal('このページはオーナー専用です。使えるようにするには、管理者に次のIDを伝えてください。', res.userId || '');
+        } else {
+          fatal((res && res.message) || '読み込めませんでした。時間をおいて開き直してください。');
+        }
+        return;
+      }
+      state.data = res;
+      if (!keepTab || !state.tab) {
+        state.tab = res.bookings.some(isTodo) ? 'todo' : 'upcoming';
+      }
+      show('loading', false); show('fatal', false); show('app', true);
+      render();
+    }).catch(function (e) {
+      if (e && e.message === 'reload') return;
+      fatal('通信できませんでした。電波の良いところで「更新」を押してください。');
+    });
+  }
+
+  function isTodo(b) { return !b.past && b.status === ST.NEW; }
+
+  // ---------- 表示 ----------
+  function render() {
+    var d = state.data;
+    var warn = [];
+    if (d.settingsMissing && d.settingsMissing.length) {
+      warn.push('設定シートの「' + d.settingsMissing.join('」「') + '」が空欄です。空欄のままだと、確定連絡が送れないメニューがあります。');
+    }
+    if (!d.autoConfirm) warn.push('確定連絡の自動送信はオフです（確定にしても、お客さまへの連絡は手動です）。');
+    $('warn').textContent = warn.join('\n');
+    $('warn').style.whiteSpace = 'pre-line';
+    show('warn', warn.length > 0);
+
+    var todo = d.bookings.filter(isTodo).length;
+    $('n-todo').textContent = todo;
+    show('n-todo', todo > 0);
+    [].forEach.call(document.querySelectorAll('.tab'), function (t) {
+      t.classList.toggle('selected', t.getAttribute('data-tab') === state.tab);
+    });
+
+    var list = d.bookings.filter(function (b) {
+      if (state.tab === 'todo') return isTodo(b);
+      if (state.tab === 'upcoming') return !b.past;
+      return b.past;
+    });
+    if (state.tab === 'past') list = list.slice().reverse();
+
+    var box = $('list');
+    box.innerHTML = '';
+    if (!list.length) {
+      box.appendChild(el('div', 'empty', state.tab === 'todo' ? '未確認の予約はありません。' :
+        state.tab === 'upcoming' ? 'これからの予約はありません。' : '過去30日の予約はありません。'));
+      return;
+    }
+    var lastDay = '';
+    list.forEach(function (b) {
+      if (b.date !== lastDay) {
+        box.appendChild(el('div', 'day', b.dateLabel + (b.date === d.today ? '（今日）' : '')));
+        lastDay = b.date;
+      }
+      box.appendChild(card(b));
+    });
+  }
+
+  function card(b) {
+    var c = el('div', 'card' + (b.status === ST.NEW ? ' st-new' : b.status === ST.CANCEL ? ' st-cancel' : ''));
+    var r1 = el('div', 'row1');
+    r1.appendChild(el('div', 'time', b.start + (b.end ? '〜' + b.end : '')));
+    r1.appendChild(el('span', 'badge ' + (b.status === ST.OK ? 'b-ok' : b.status === ST.CANCEL ? 'b-cancel' : 'b-new'), b.status));
+    c.appendChild(r1);
+    c.appendChild(el('div', 'name', b.name + ' 様'));
+    c.appendChild(el('div', 'menu', b.menu + '　' + yen(b.price)));
+
+    var meta = el('div', 'meta');
+    var tel = el('a', '', b.phone);
+    tel.href = 'tel:' + String(b.phone).replace(/[^0-9+]/g, '');
+    meta.appendChild(document.createTextNode('電話：'));
+    meta.appendChild(tel);
+    meta.appendChild(el('br'));
+    meta.appendChild(document.createTextNode('きっかけ：' + (b.source || '—') + (b.lineName ? '　LINE：' + b.lineName : '')));
+    c.appendChild(meta);
+    if (b.note) c.appendChild(el('div', 'note', b.note));
+    if (!b.line) c.appendChild(el('div', 'alert', 'LINE連携なし：ご連絡はお電話でお願いします。'));
+    if (b.confirm) {
+      c.appendChild(el('div', b.confirm.indexOf('送信済み') === 0 ? 'sent' : 'alert', '確定連絡：' + b.confirm));
+    }
+
+    if (!b.past) {
+      var btns = el('div', 'btns');
+      if (b.status === ST.NEW) {
+        btns.appendChild(button('お断り・キャンセル', 'ng', function () { ask(b, ST.CANCEL); }));
+        btns.appendChild(button('確定する', 'ok', function () { ask(b, ST.OK); }));
+      } else if (b.status === ST.OK) {
+        btns.appendChild(button('キャンセルにする', 'ng', function () { ask(b, ST.CANCEL); }));
+      } else {
+        btns.appendChild(button('未確認に戻す', 'sub', function () { ask(b, ST.NEW); }));
+      }
+      c.appendChild(btns);
+    }
+    return c;
+  }
+
+  function button(label, cls, fn) {
+    var b = el('button', cls, label);
+    b.type = 'button';
+    b.onclick = fn;
+    return b;
+  }
+
+  // ---------- 操作 ----------
+  var pending = null;
+  function ask(b, status) {
+    var d = state.data;
+    var who = b.name + ' 様（' + b.dateLabel + ' ' + b.start + '）';
+    var title, body;
+    if (status === ST.OK) {
+      title = 'この予約を確定しますか？';
+      body = who + '\n' + (d.autoConfirm && b.line
+        ? '確定すると、場所・駐車場のご案内がLINEで自動送信されます。'
+        : 'LINEでの自動連絡は送られません。お客さまへはお電話かトークでご連絡ください。');
+    } else if (status === ST.CANCEL) {
+      title = 'キャンセルにしますか？';
+      body = who + '\n枠は「空き」に戻ります。お客さまへのご連絡は、LINEのトークかお電話でお願いします。';
+    } else {
+      title = '未確認に戻しますか？';
+      body = who + '\n枠が空いていれば、この予約で押さえ直します。';
+    }
+    $('sheet-title').textContent = title;
+    $('sheet-body').textContent = body;
+    $('sheet-body').style.whiteSpace = 'pre-line';
+    pending = { id: b.id, status: status };
+    show('overlay', true);
+  }
+
+  function run() {
+    if (!pending || state.busy) return;
+    var p = pending;
+    state.busy = true;
+    $('sheet-ok').textContent = '処理中…';
+    api('ownerUpdate', p).then(function (res) {
+      state.busy = false;
+      $('sheet-ok').textContent = '実行する';
+      show('overlay', false);
+      pending = null;
+      if (!res || !res.ok) { toast((res && res.message) || 'うまくいきませんでした。'); return load(true); }
+      var msg = '「' + res.status + '」にしました。';
+      if (res.confirm && res.status === ST.OK) {
+        msg += res.confirm.indexOf('送信済み') === 0 ? '確定連絡を送りました。' : '（' + res.confirm + '）';
+      }
+      toast(msg);
+      return load(true);
+    }).catch(function () {
+      state.busy = false;
+      $('sheet-ok').textContent = '実行する';
+      show('overlay', false);
+      pending = null;
+      toast('通信できませんでした。一覧を更新して、反映されたか確かめてください。');
+      load(true);
+    });
+  }
+
+  // ---------- 起動 ----------
+  function start() {
+    $('reload').onclick = function () { load(true); };
+    $('sheet-cancel').onclick = function () { pending = null; show('overlay', false); };
+    $('sheet-ok').onclick = run;
+    [].forEach.call(document.querySelectorAll('.tab'), function (t) {
+      t.onclick = function () { state.tab = t.getAttribute('data-tab'); render(); window.scrollTo(0, 0); };
+    });
+    if (typeof liff === 'undefined') { fatal('LINEの読み込みに失敗しました。開き直してください。'); return; }
+    liff.init({ liffId: OWNER_LIFF_ID, withLoginOnExternalBrowser: true }).then(function () {
+      if (!liff.isLoggedIn()) return; // 外部ブラウザではログイン画面へ移動する
+      load(false);
+    }).catch(function () {
+      fatal('LINEとの連携ができませんでした。LINEアプリから開き直してください。');
+    });
+  }
+
+  start();
+</script>
+</body>
+</html>
