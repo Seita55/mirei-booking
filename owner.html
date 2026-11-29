@@ -5,25 +5,28 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex">
 <title>予約管理｜人生開華サロンmirei</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Shippori+Mincho:wght@700;800&family=Noto+Sans+JP:wght@400;500;700&display=swap" rel="stylesheet">
 <style>
   :root{
-    --cream:#FBF7EE; --paper:#FFFDF8; --navy:#1F2A44; --navy-l:#E4E8F1; --sage:#6E8A6E;
-    --sage-l:#DDE9DB; --orange:#E69B54; --orange-l:#FAE8D0; --border:#DED3C0; --gray:#767C86;
-    --red:#A33B2A; --red-l:#FBE9E4;
+    --cream:#F7F3EE; --paper:#FFFFFF; --navy:#1B2A4A; --navy-l:#E6E9F0; --sage:#A8832A;
+    --sage-l:#FBF4E2; --orange:#C98289; --orange-l:#EFD3D5; --border:#E9E3DA; --gray:#6E7384;
+    --red:#A33B2A; --red-l:#FBE9E4; --gold:#D9B45A; --pink-xl:#F8EDEE;
   }
   *{box-sizing:border-box; -webkit-tap-highlight-color:transparent;}
   body{margin:0; background:var(--cream); color:var(--navy);
-       font-family:"Hiragino Kaku Gothic ProN","Noto Sans JP",sans-serif;}
+       font-family:"Noto Sans JP","Hiragino Kaku Gothic ProN",sans-serif;}
   body.lock{overflow:hidden;}
-  header{background:var(--navy); color:#fff; padding:16px 20px 12px; display:flex; align-items:flex-end; justify-content:space-between;}
-  header .shop{font-size:12px; letter-spacing:.12em; opacity:.85;}
-  header h1{font-size:20px; margin:4px 0 0;}
-  header button{background:transparent; color:#fff; border:1.5px solid rgba(255,255,255,.6); border-radius:999px;
+  header{background:var(--navy); color:#fff; padding:16px 20px 12px; border-bottom:1px solid rgba(217,180,90,.35); display:flex; align-items:flex-end; justify-content:space-between;}
+  header .shop{font-size:12px; letter-spacing:.16em; color:#E9CF8C;}
+  header h1{font-family:"Shippori Mincho",serif; font-weight:800; font-size:22px; margin:4px 0 0;}
+  header button{background:transparent; color:#fff; border:1.5px solid var(--gold); border-radius:999px;
                 padding:6px 14px; font-size:14px; font-family:inherit; cursor:pointer;}
   .nav{position:sticky; top:0; z-index:5; display:flex; background:var(--navy); padding:0 10px;}
   .nav button{flex:1; background:transparent; border:none; color:rgba(255,255,255,.65); font-family:inherit;
               font-size:15px; padding:10px 4px 12px; border-bottom:3px solid transparent; cursor:pointer;}
-  .nav button.selected{color:#fff; font-weight:700; border-bottom-color:var(--orange);}
+  .nav button.selected{color:#fff; font-weight:700; border-bottom-color:var(--gold);}
   main{max-width:560px; margin:0 auto; padding:14px 14px 60px;}
   .hidden{display:none !important;}
   .loading{text-align:center; color:var(--gray); font-size:14px; padding:40px 0;}
@@ -38,16 +41,16 @@
        font-size:14px; font-family:inherit; color:var(--navy); cursor:pointer;}
   .tab.selected{background:var(--navy); color:#fff; border-color:var(--navy); font-weight:700;}
   .n{display:inline-block; min-width:20px; padding:0 6px; margin-left:4px; border-radius:999px;
-     background:var(--orange); color:#fff; font-size:12px; font-weight:700;}
+     background:var(--orange); color:var(--navy); font-size:12px; font-weight:700;}
   .day{font-size:14px; font-weight:700; color:var(--sage); margin:16px 2px 8px;}
   .card{background:var(--paper); border:1.5px solid var(--border); border-radius:14px; padding:14px; margin-bottom:10px;}
-  .card.st-new{border-color:var(--orange);}
+  .card.st-new{border-color:var(--orange); box-shadow:inset 3px 0 0 var(--orange);}
   .card.st-cancel{opacity:.6;}
   .row1{display:flex; align-items:center; justify-content:space-between; gap:8px;}
-  .time{font-size:18px; font-weight:700;}
+  .time{font-size:19px; font-weight:800; font-family:"Shippori Mincho",serif;}
   .badge{font-size:12px; font-weight:700; padding:3px 10px; border-radius:999px; white-space:nowrap;}
-  .b-new{background:var(--orange-l); color:#9A5A1C;}
-  .b-ok{background:var(--sage-l); color:#3F5E3F;}
+  .b-new{background:var(--orange-l); color:var(--navy);}
+  .b-ok{background:var(--navy); color:#F3DFA6;}
   .b-cancel{background:#ECECEC; color:var(--gray);}
   .b-navy{background:var(--navy-l); color:var(--navy);}
   .name{font-size:17px; font-weight:700; margin:8px 0 2px; display:flex; align-items:center; gap:8px; flex-wrap:wrap;}
@@ -57,7 +60,7 @@
   .meta{font-size:13px; color:var(--gray); line-height:1.8; margin-top:6px;}
   .meta a{color:var(--navy);}
   .note{font-size:13px; background:#fff; border-radius:8px; padding:8px 10px; margin-top:8px; white-space:pre-wrap; line-height:1.6;}
-  .caution{font-size:13px; background:var(--orange-l); color:#7A4512; border-radius:8px; padding:8px 10px; margin-top:8px;
+  .caution{font-size:13px; background:var(--pink-xl); color:var(--navy); border-left:3px solid var(--orange); border-radius:8px; padding:8px 10px; margin-top:8px;
            white-space:pre-wrap; line-height:1.6;}
   .caution b{margin-right:4px;}
   .alert{font-size:12px; color:var(--red); margin-top:6px;}
@@ -65,7 +68,7 @@
   .btns{display:flex; gap:8px; margin-top:12px;}
   .btns button, .bigbtn{flex:1; padding:12px 6px; border-radius:10px; font-size:15px; font-weight:700; font-family:inherit; cursor:pointer;}
   .bigbtn{width:100%; margin-top:10px;}
-  .ok{background:var(--navy); color:#fff; border:none;}
+  .ok{background:var(--navy); color:#fff; border:1.5px solid var(--gold);}
   .ok:disabled{opacity:.45;}
   .ng{background:#fff; color:var(--red); border:1.5px solid var(--red);}
   .sub{background:#fff; color:var(--navy); border:1.5px solid var(--border);}
@@ -74,7 +77,7 @@
   .overlay{position:fixed; inset:0; background:rgba(31,42,68,.45); display:flex; align-items:flex-end; justify-content:center; z-index:10;}
   .sheet{background:#fff; width:100%; max-width:560px; border-radius:18px 18px 0 0; padding:20px 18px 24px;
          max-height:92vh; overflow-y:auto;}
-  .sheet h3{margin:0 0 8px; font-size:17px;}
+  .sheet h3{margin:0 0 8px; font-size:18px; font-family:"Shippori Mincho",serif; font-weight:800;}
   .sheet p{margin:0; font-size:14px; line-height:1.7; white-space:pre-line;}
   .toast{position:fixed; left:50%; bottom:24px; transform:translateX(-50%); background:var(--navy); color:#fff;
          padding:10px 16px; border-radius:16px; font-size:14px; z-index:30; max-width:90%; text-align:center; line-height:1.5;}
@@ -89,7 +92,7 @@
   .chip{border:1.5px solid var(--border); background:#fff; border-radius:999px; padding:6px 12px; font-size:13px;
         font-family:inherit; color:var(--navy); cursor:pointer;}
   .chip.selected{background:var(--navy); border-color:var(--navy); color:#fff;}
-  .chip.ph{background:var(--sage-l); border-color:var(--sage-l); color:#3F5E3F;}
+  .chip.ph{background:var(--sage-l); border-color:var(--gold); color:#6B4E0E;}
   .hint{font-size:12px; color:var(--gray); line-height:1.6; margin-top:4px;}
   .err{font-size:13px; color:var(--red); line-height:1.6; margin-top:8px;}
 
@@ -107,13 +110,13 @@
   .avatar{flex:0 0 46px; width:46px; height:46px; border-radius:50%; display:flex; align-items:center; justify-content:center;
           font-size:20px; font-weight:700; color:#fff; background:var(--navy);}
   .avatar.big{flex-basis:64px; width:64px; height:64px; font-size:28px;}
-  .t-repeat{background:var(--sage);} .t-new{background:var(--orange);} .t-first{background:#8A93A6;} .t-sleep{background:#B9B2A6;}
+  .t-repeat{background:var(--navy); color:#F3DFA6;} .t-new{background:var(--orange); color:var(--navy);} .t-first{background:#8A93A6;} .t-sleep{background:#B9B2A6;}
   .cbody{flex:1; min-width:0;}
   .cname{font-size:16px; font-weight:700; display:flex; align-items:center; gap:6px; flex-wrap:wrap;}
   .ckana{font-size:12px; color:var(--gray); font-weight:400;}
   .cline{font-size:13px; color:var(--gray); margin-top:3px; line-height:1.5;}
   .cnext{display:inline-block; font-size:12px; background:var(--navy-l); border-radius:6px; padding:2px 8px; margin-top:5px;}
-  .ccaution{font-size:12px; color:#9A5A1C; margin-top:5px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;}
+  .ccaution{font-size:12px; color:#9E5B65; margin-top:5px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;}
 
   .panel{position:fixed; inset:0; z-index:15; background:var(--cream); overflow-y:auto;}
   .panel-head{position:sticky; top:0; background:var(--cream); display:flex; justify-content:space-between; align-items:center;
@@ -122,7 +125,7 @@
                      font-family:inherit; font-size:14px; color:var(--navy); cursor:pointer;}
   .panel-body{max-width:560px; margin:0 auto; padding:16px 14px 90px;}
   .prof{display:flex; gap:14px; align-items:center;}
-  .prof h2{margin:0; font-size:21px;}
+  .prof h2{margin:0; font-size:22px; font-family:"Shippori Mincho",serif; font-weight:800;}
   .grid4{display:grid; grid-template-columns:repeat(2,1fr); gap:8px; margin:16px 0 4px;}
   .box{background:#fff; border:1.5px solid var(--border); border-radius:12px; padding:10px 12px;}
   .box span{display:block; font-size:12px; color:var(--gray);}
@@ -133,7 +136,7 @@
   .sec .v{background:#fff; border:1.5px solid var(--border); border-radius:12px; padding:10px 12px; font-size:14px;
           line-height:1.7; white-space:pre-wrap; min-height:44px;}
   .sec .v.emp{color:#A9AEB6;}
-  .sec .v.hot{background:var(--orange-l); border-color:var(--orange);}
+  .sec .v.hot{background:var(--pink-xl); border-color:var(--orange);}
   .hist{background:#fff; border:1.5px solid var(--border); border-radius:12px; overflow:hidden;}
   .hrow{display:flex; justify-content:space-between; align-items:center; gap:8px; padding:10px 12px; border-top:1px solid #F0EADF; font-size:14px;}
   .hrow:first-child{border-top:none;}
@@ -146,7 +149,7 @@
 
   /* 設定 */
   .block{background:var(--paper); border:1.5px solid var(--border); border-radius:14px; padding:14px; margin-bottom:14px;}
-  .block h3{font-size:16px; margin:0 0 4px;}
+  .block h3{font-size:17px; margin:0 0 4px; font-family:"Shippori Mincho",serif; font-weight:800;}
   .kind{font-size:13px; font-weight:700; color:var(--sage); margin:14px 0 6px;}
   .tpl{display:flex; justify-content:space-between; align-items:center; gap:10px; background:#fff; border:1.5px solid var(--border);
        border-radius:12px; padding:10px 12px; margin-bottom:6px; width:100%; text-align:left; font-family:inherit; color:var(--navy); cursor:pointer;}
@@ -175,9 +178,23 @@
   .calcell.hol{background:#EFEDE8;}
   .calcell.today .num{background:var(--navy); color:#fff; border-radius:999px; padding:0 6px;}
   .calcell.sel{border-color:var(--orange); box-shadow:0 0 0 2px var(--orange-l);}
+  .calcell.pick{background:var(--orange); border-color:var(--orange);}
+  .calcell.pick .num{color:var(--navy);}
+  .calcell.today.pick .num{background:#fff; color:var(--navy);}
+  .calcell.pick .tag{background:rgba(255,255,255,.7);}
   .calcell .num{font-size:13px; font-weight:700;}
   .calcell .tag{font-size:10px; border-radius:4px; padding:0 4px; line-height:1.5;}
-  .t-open{background:var(--sage-l); color:#3F5E3F;} .t-taken{background:var(--orange-l); color:#9A5A1C;} .t-hol{background:#D8D4CC; color:#555;}
+  .t-open{background:var(--sage-l); color:#6B4E0E;} .t-taken{background:var(--orange-l); color:var(--navy);} .t-hol{background:#D8D4CC; color:#555;}
+  .seg{display:flex; background:var(--cream); border-radius:999px; padding:3px; margin-bottom:12px;}
+  .seg button{flex:1; border:none; background:transparent; border-radius:999px; padding:9px 4px; font-family:inherit; font-size:14px; color:var(--navy); cursor:pointer;}
+  .seg button.selected{background:var(--navy); color:#fff; font-weight:700;}
+  .optrow{margin-top:12px;}
+  .optrow > b{display:block; font-size:13px; color:var(--sage); margin-bottom:4px;}
+  .chip.pk.selected{background:var(--orange); border-color:var(--orange); color:var(--navy); font-weight:700;}
+  .preview{display:flex; flex-wrap:wrap; gap:5px; background:var(--pink-xl); border-radius:12px; padding:10px; margin-top:12px;}
+  .preview span{background:#fff; border:1px solid var(--orange-l); border-radius:999px; padding:3px 9px; font-size:13px;}
+  .preview .ph2{background:none; border:none; padding:0; color:var(--gray);}
+  .sum{font-size:14px; font-weight:700; margin-top:10px;}
   .tilde{align-self:center; color:var(--gray);}
   .addline select{flex:1; width:auto; padding:10px 6px; font-size:15px;}
   .wkrow{display:flex; gap:10px; align-items:flex-start; border-top:1px solid #F0EADF; padding:8px 0;}
@@ -291,7 +308,7 @@
 <div class="panel hidden" id="panel">
   <div class="panel-head">
     <button type="button" id="panel-close">← 戻る</button>
-    <span id="panel-title" style="font-weight:700"></span>
+    <span id="panel-title" style="font-family:'Shippori Mincho',serif; font-weight:800; font-size:16px"></span>
     <span style="width:70px"></span>
   </div>
   <div class="panel-body" id="panel-body"></div>
@@ -1145,19 +1162,90 @@
     }).catch(function (e) { state.busy = false; apiError(e); });
   }
 
+  var LENGTHS = [30, 45, 60, 90, 120];
+  var GAPS = [0, 10, 15, 30];
+
+  function minOf(t) { var p = t.split(':'); return Number(p[0]) * 60 + Number(p[1]); }
+  function hm(m) { return ('0' + Math.floor(m / 60)).slice(-2) + ':' + ('0' + (m % 60)).slice(-2); }
+  // サーバーの splitRange_ と同じ区切り方
+  function splitRange(start, end, length, gap) {
+    var out = [], s = minOf(start), e = minOf(end);
+    for (var t = s; t + length <= e && out.length < 48; t += length + gap) out.push([hm(t), hm(t + length)]);
+    return out;
+  }
+
+  // 時間帯・1枠の長さ・休憩を選ぶ部品（cfg を直接書き換える）
+  function rangeForm(cfg, onChange) {
+    var wrap = el('div');
+    var r1 = el('div', 'optrow');
+    r1.appendChild(el('b', '', '時間帯'));
+    var line = el('div', 'addline');
+    line.style.marginTop = '0';
+    var st = timeOptions(el('select'), 6 * 60, 22 * 60, cfg.start);
+    var en = timeOptions(el('select'), 6 * 60 + 30, 23 * 60 + 30, cfg.end);
+    st.onchange = function () {
+      cfg.start = st.value;
+      if (cfg.end <= cfg.start) { cfg.end = plus60(cfg.start); timeOptions(en, 6 * 60 + 30, 23 * 60 + 30, cfg.end); }
+      onChange();
+    };
+    en.onchange = function () { cfg.end = en.value; onChange(); };
+    line.appendChild(st); line.appendChild(el('span', 'tilde', '〜')); line.appendChild(en);
+    r1.appendChild(line);
+    wrap.appendChild(r1);
+
+    function chipRow(title, list, key, label) {
+      var r = el('div', 'optrow');
+      r.appendChild(el('b', '', title));
+      var chips = el('div', 'chips');
+      list.forEach(function (v) {
+        var c = button(label(v), 'chip pk' + (cfg[key] === v ? ' selected' : ''), function () {
+          cfg[key] = v;
+          [].forEach.call(chips.children, function (x) { x.classList.toggle('selected', x === c); });
+          onChange();
+        });
+        chips.appendChild(c);
+      });
+      r.appendChild(chips);
+      return r;
+    }
+    wrap.appendChild(chipRow('1枠の長さ', LENGTHS, 'length', function (v) { return v < 60 ? v + '分' : (v % 60 ? (v / 60).toFixed(1) : v / 60) + '時間'; }));
+    wrap.appendChild(chipRow('枠と枠のあいだの休憩', GAPS, 'gap', function (v) { return v ? v + '分' : 'なし'; }));
+    return wrap;
+  }
+
+  function previewBox(parts) {
+    var pv = el('div', 'preview');
+    if (!parts.length) pv.appendChild(el('span', 'ph2', 'この時間帯には1枠も入りません。時間帯か長さを見直してください。'));
+    parts.forEach(function (x) { pv.appendChild(el('span', '', x[0] + '〜' + x[1])); });
+    return pv;
+  }
+
   function renderSlots() {
     var box = $('slotbox');
     var d = state.slotData;
     box.innerHTML = '';
     if (!d) return;
+    state.slotMode = state.slotMode || 'day';
+    state.pick = state.pick || {};
+    state.bulk = state.bulk || { start: '10:00', end: '18:00', length: 60, gap: 0 };
+    state.wkCfg = state.wkCfg || { start: '10:00', end: '18:00', length: 60, gap: 0 };
+    state.wkPick = state.wkPick || {};
+    var bulk = state.slotMode === 'bulk';
+
     var byDay = {}, hol = {};
     d.slots.forEach(function (s) { (byDay[s.date] = byDay[s.date] || []).push(s); });
     d.holidays.forEach(function (h) { hol[h.date] = h.memo || '休み'; });
     var bookingOf = {};
     (state.data ? state.data.bookings : []).forEach(function (b) { bookingOf[b.id] = b; });
+    Object.keys(state.pick).forEach(function (k) { if (k < d.today || hol[k]) delete state.pick[k]; });
 
     // --- カレンダー ---
     var cal = el('div', 'block');
+    var seg = el('div', 'seg');
+    [['day', '1日ずつ見る'], ['bulk', 'まとめて枠を作る']].forEach(function (x) {
+      seg.appendChild(button(x[1], state.slotMode === x[0] ? 'selected' : '', function () { state.slotMode = x[0]; renderSlots(); }));
+    });
+    cal.appendChild(seg);
     var head = el('div', 'calhead');
     var ym = state.calMonth.split('-').map(Number);
     var minM = d.today.slice(0, 7);
@@ -1171,7 +1259,25 @@
     head.appendChild(next);
     cal.appendChild(head);
     var grid = el('div', 'cal');
-    WD_SUN.forEach(function (w, i) { grid.appendChild(el('div', 'calwd' + (i === 0 ? ' sun' : i === 6 ? ' sat' : ''), w)); });
+    WD_SUN.forEach(function (w, i) {
+      var wd = el(bulk ? 'button' : 'div', 'calwd' + (i === 0 ? ' sun' : i === 6 ? ' sat' : ''), w);
+      if (bulk) {
+        // 曜日を押すと、表示中の月のその曜日をまとめて選ぶ／外す
+        wd.type = 'button';
+        wd.style.cssText = 'border:none;background:none;font-family:inherit;cursor:pointer;padding:4px 0;text-decoration:underline;';
+        wd.onclick = function () {
+          var days = new Date(ym[0], ym[1], 0).getDate(), list = [];
+          for (var x = 1; x <= days; x++) {
+            var ds = ymd(ym[0], ym[1], x);
+            if (new Date(ym[0], ym[1] - 1, x).getDay() === i && ds >= d.today && !hol[ds]) list.push(ds);
+          }
+          var allOn = list.length && list.every(function (k) { return state.pick[k]; });
+          list.forEach(function (k) { if (allOn) delete state.pick[k]; else state.pick[k] = true; });
+          renderSlots();
+        };
+      }
+      grid.appendChild(wd);
+    });
     var first = new Date(ym[0], ym[1] - 1, 1).getDay();
     var days = new Date(ym[0], ym[1], 0).getDate();
     for (var i = 0; i < first; i++) grid.appendChild(el('div', 'calcell blank'));
@@ -1181,34 +1287,90 @@
         var open = list.filter(function (s) { return s.open; }).length;
         var taken = list.length - open;
         var past = ds < d.today;
-        var c = el('button', 'calcell' + (past ? ' past' : '') + (hol[ds] ? ' hol' : '') + (ds === state.calDay ? ' sel' : '') + (ds === d.today ? ' today' : ''));
+        var cls = 'calcell' + (past ? ' past' : '') + (hol[ds] ? ' hol' : '') + (ds === d.today ? ' today' : '');
+        cls += bulk ? (state.pick[ds] ? ' pick' : '') : (ds === state.calDay ? ' sel' : '');
+        var c = el('button', cls);
         c.type = 'button';
-        c.disabled = past;
+        c.disabled = past || (bulk && !!hol[ds]);
         c.appendChild(el('span', 'num', String(dayNum)));
         if (hol[ds]) c.appendChild(el('span', 'tag t-hol', '休'));
         if (open) c.appendChild(el('span', 'tag t-open', '空' + open));
         if (taken) c.appendChild(el('span', 'tag t-taken', '予' + taken));
-        c.onclick = function () { state.calDay = ds; renderSlots(); };
+        c.onclick = function () {
+          if (bulk) { if (state.pick[ds]) delete state.pick[ds]; else state.pick[ds] = true; }
+          else state.calDay = ds;
+          renderSlots();
+        };
         grid.appendChild(c);
       })(ymd(ym[0], ym[1], dd), dd);
     }
     cal.appendChild(grid);
-    var legend = el('div', 'hint', '空＝空き枠の数　予＝予約が入っている枠の数　休＝休みの日');
-    cal.appendChild(legend);
+    cal.appendChild(el('div', 'hint', bulk
+      ? '枠を作りたい日を押して選びます（もう一度押すと外れます）。曜日の文字を押すと、この月のその曜日をまとめて選べます。休みの日は選べません。'
+      : '空＝空き枠の数　予＝予約が入っている枠の数　休＝休みの日'));
     box.appendChild(cal);
 
-    // --- 選んだ日 ---
+    if (bulk) { box.appendChild(bulkBlock(byDay)); }
+    else { box.appendChild(dayBlock(byDay, hol, bookingOf)); }
+    box.appendChild(weeklyBlock());
+  }
+
+  // --- まとめて枠を作る ---
+  function bulkBlock(byDay) {
+    var cfg = state.bulk;
+    var blk = el('div', 'block');
+    var picked = Object.keys(state.pick).sort();
+    blk.appendChild(el('h3', '', '選んだ日に枠を作る'));
+    var sel = el('div', 'hint');
+    sel.textContent = picked.length
+      ? '選んだ日：' + picked.map(function (k) { return md(k); }).join('、')
+      : 'まだ日にちを選んでいません。上のカレンダーで日にちを押してください。';
+    blk.appendChild(sel);
+    if (picked.length) {
+      blk.appendChild(button('選んだ日をすべて外す', 'textbtn', function () { state.pick = {}; renderSlots(); }));
+    }
+    var dyn = el('div');
+    var go;
+    function refresh() {
+      dyn.innerHTML = '';
+      var parts = splitRange(cfg.start, cfg.end, cfg.length, cfg.gap);
+      dyn.appendChild(previewBox(parts));
+      var total = picked.length * parts.length;
+      dyn.appendChild(el('div', 'sum', picked.length && parts.length
+        ? picked.length + '日 × ' + parts.length + '枠 ＝ ' + total + '枠を作ります（同じ時間の枠がすでにある日は飛ばします）'
+        : ''));
+      go.disabled = !picked.length || !parts.length;
+      go.textContent = picked.length && parts.length ? total + '枠を作る' : '枠を作る';
+    }
+    blk.appendChild(rangeForm(cfg, refresh));
+    blk.appendChild(dyn);
+    go = button('枠を作る', 'bigbtn ok', function () {
+      if (go.disabled) return;
+      loadSlots('bulk', { dates: picked, start: cfg.start, end: cfg.end, length: cfg.length, gap: cfg.gap }, function () {
+        state.pick = {};
+        state.slotMode = 'day';
+        state.calDay = picked[0];
+        state.calMonth = picked[0].slice(0, 7);
+        renderSlots();
+      });
+    });
+    blk.appendChild(go);
+    refresh();
+    return blk;
+  }
+
+  // --- 1日ずつ見る ---
+  function dayBlock(byDay, hol, bookingOf) {
     var ds = state.calDay;
     var dayBox = el('div', 'block');
-    var t = el('h3', '', dayLabel(ds) + (hol[ds] ? '（休み）' : ''));
-    dayBox.appendChild(t);
+    dayBox.appendChild(el('h3', '', dayLabel(ds) + (hol[ds] ? '（休み）' : '')));
     var list = byDay[ds] || [];
-    if (!list.length) dayBox.appendChild(el('div', 'hint', hol[ds] ? 'この日は休みです。' : 'この日の枠はまだありません。'));
+    if (!list.length) dayBox.appendChild(el('div', 'hint', hol[ds] ? 'この日は休みです。' : 'この日の枠はまだありません。下で時間帯を決めて作れます。'));
     list.forEach(function (s) {
       var r = el('div', 'fieldrow');
       var l = el('span', '', s.start + '〜' + s.end + '　');
       if (s.open) {
-        l.appendChild(el('span', 'badge b-ok', '空き'));
+        l.appendChild(el('span', 'badge b-cancel', '空き'));
       } else {
         var b = bookingOf[s.bookingId];
         l.appendChild(el('span', 'badge b-new', b ? b.name + ' 様（' + b.status + '）' : '予約あり'));
@@ -1223,25 +1385,43 @@
       dayBox.appendChild(r);
     });
     if (!hol[ds]) {
-      var add = el('div', 'addline');
-      var st = timeOptions(el('select'), 6 * 60, 22 * 60, list.length ? plus60(list[list.length - 1].start) : '10:00');
-      var en = timeOptions(el('select'), 6 * 60 + 30, 23 * 60 + 30, plus60(st.value));
-      st.onchange = function () { timeOptions(en, 6 * 60 + 30, 23 * 60 + 30, plus60(st.value)); };
-      add.appendChild(st); add.appendChild(el('span', 'tilde', '〜')); add.appendChild(en);
-      add.appendChild(button('枠を追加', 'ok', function () { loadSlots('add', { date: ds, start: st.value, end: en.value }); }));
-      dayBox.appendChild(add);
+      var det = el('details');
+      if (!list.length) det.open = true;
+      det.appendChild(el('summary', '', 'この日に枠を足す（時間帯を区切って作る）'));
+      var cfg = state.dayCfg = state.dayCfg || { start: '10:00', end: '18:00', length: 60, gap: 0 };
+      var dyn = el('div');
+      var go;
+      function refresh() {
+        dyn.innerHTML = '';
+        var parts = splitRange(cfg.start, cfg.end, cfg.length, cfg.gap);
+        dyn.appendChild(previewBox(parts));
+        go.disabled = !parts.length;
+        go.textContent = parts.length ? 'この日に' + parts.length + '枠を作る' : '枠を作る';
+      }
+      det.appendChild(rangeForm(cfg, refresh));
+      det.appendChild(dyn);
+      go = button('枠を作る', 'bigbtn ok', function () {
+        if (go.disabled) return;
+        loadSlots('bulk', { dates: [ds], start: cfg.start, end: cfg.end, length: cfg.length, gap: cfg.gap });
+      });
+      det.appendChild(go);
+      refresh();
+      dayBox.appendChild(det);
     }
     var holBtn = button(hol[ds] ? 'この日の休みを取り消す' : 'この日を休みにする（空き枠は消えます）', 'textbtn', function () {
       if (!hol[ds] && !confirmInline(holBtn, 'この日を休みにしますか？')) return;
       loadSlots('holiday', { date: ds, on: !hol[ds] });
     });
     dayBox.appendChild(holBtn);
-    box.appendChild(dayBox);
+    return dayBox;
+  }
 
-    // --- 毎週の枠 ---
+  // --- 毎週の枠 ---
+  function weeklyBlock() {
+    var d = state.slotData;
     var wk = el('div', 'block');
     wk.appendChild(el('h3', '', '毎週の枠'));
-    wk.appendChild(el('div', 'hint', 'ここに決めた曜日・時間で、下のボタンからまとめて枠を作れます。休みの日は飛ばします。'));
+    wk.appendChild(el('div', 'hint', '毎週同じ曜日・時間に枠を出したいときに使います。追加すると、すぐに' + d.days + '日先までの枠ができます（休みの日は飛ばします）。外すと、これから先の空き枠も消えます。'));
     var tpl = d.template.slice();
     WD_MON.forEach(function (w) {
       var items = tpl.filter(function (x) { return x.wd === w; });
@@ -1251,32 +1431,75 @@
       if (!items.length) chips.appendChild(el('span', 'hint', 'なし'));
       items.forEach(function (x) {
         var ch = button(x.start + '〜' + x.end + ' ×', 'chip', function () {
-          if (!confirmInline(ch, w + ' ' + x.start + ' を毎週の枠から外しますか？')) return;
+          if (!confirmInline(ch, w + ' ' + x.start + ' を外しますか？')) return;
           loadSlots('template', { rows: tpl.filter(function (y) { return y !== x; }) });
         });
         chips.appendChild(ch);
       });
+      if (items.length > 1) {
+        var all = button('この曜日を全部外す', 'chip', function () {
+          if (!confirmInline(all, w + '曜の枠を全部外しますか？')) return;
+          loadSlots('template', { rows: tpl.filter(function (y) { return y.wd !== w; }) });
+        });
+        all.style.color = 'var(--red)';
+        chips.appendChild(all);
+      }
       row.appendChild(chips);
       wk.appendChild(row);
     });
-    var addw = el('div', 'addline');
-    var wsel = el('select');
-    WD_MON.forEach(function (w) { var o = el('option', '', w + '曜'); o.value = w; wsel.appendChild(o); });
-    var ws = timeOptions(el('select'), 6 * 60, 22 * 60, '10:00');
-    var we = timeOptions(el('select'), 6 * 60 + 30, 23 * 60 + 30, '11:00');
-    ws.onchange = function () { timeOptions(we, 6 * 60 + 30, 23 * 60 + 30, plus60(ws.value)); };
-    addw.appendChild(wsel); addw.appendChild(ws); addw.appendChild(el('span', 'tilde', '〜')); addw.appendChild(we);
-    addw.appendChild(button('追加', 'ok', function () {
-      loadSlots('template', { rows: tpl.concat([{ wd: wsel.value, start: ws.value, end: we.value }]) });
-    }));
-    wk.appendChild(addw);
+
+    var det = el('details');
+    det.appendChild(el('summary', '', '毎週の枠を追加する'));
+    var r0 = el('div', 'optrow');
+    r0.appendChild(el('b', '', '曜日（いくつでも）'));
+    var wchips = el('div', 'chips');
+    var cfg = state.wkCfg;
+    var dyn = el('div');
+    var go;
+    function refresh() {
+      dyn.innerHTML = '';
+      var wds = WD_MON.filter(function (w) { return state.wkPick[w]; });
+      var parts = splitRange(cfg.start, cfg.end, cfg.length, cfg.gap);
+      dyn.appendChild(previewBox(parts));
+      go.disabled = !wds.length || !parts.length;
+      go.textContent = wds.length && parts.length ? wds.join('・') + ' に毎週' + parts.length + '枠を追加' : '追加する';
+    }
+    WD_MON.forEach(function (w) {
+      var c = button(w, 'chip pk' + (state.wkPick[w] ? ' selected' : ''), function () {
+        if (state.wkPick[w]) delete state.wkPick[w]; else state.wkPick[w] = true;
+        c.classList.toggle('selected', !!state.wkPick[w]);
+        refresh();
+      });
+      wchips.appendChild(c);
+    });
+    r0.appendChild(wchips);
+    det.appendChild(r0);
+    det.appendChild(rangeForm(cfg, refresh));
+    det.appendChild(dyn);
+    go = button('追加する', 'bigbtn ok', function () {
+      if (go.disabled) return;
+      var seen = {}, rows = [];
+      tpl.forEach(function (x) { seen[x.wd + ' ' + x.start + ' ' + x.end] = true; rows.push(x); });
+      var parts = splitRange(cfg.start, cfg.end, cfg.length, cfg.gap);
+      WD_MON.filter(function (w) { return state.wkPick[w]; }).forEach(function (w) {
+        parts.forEach(function (p) {
+          var k = w + ' ' + p[0] + ' ' + p[1];
+          if (!seen[k]) { seen[k] = true; rows.push({ wd: w, start: p[0], end: p[1] }); }
+        });
+      });
+      if (rows.length > 100) { toast('毎週の枠は100件までです。いくつか外してから追加してください。', 5000); return; }
+      loadSlots('template', { rows: rows }, function () { state.wkPick = {}; renderSlots(); });
+    });
+    det.appendChild(go);
+    refresh();
+    wk.appendChild(det);
 
     var gen = el('div', 'addline');
     var daysSel = el('select');
-    [7, 14, 21, 28, 30, 45, 60].forEach(function (n) { var o = el('option', '', n + '日分'); o.value = String(n); if (n === d.days) o.selected = true; daysSel.appendChild(o); });
+    [7, 14, 21, 28, 30, 45, 60].forEach(function (n) { var o = el('option', '', n + '日先まで'); o.value = String(n); if (n === d.days) o.selected = true; daysSel.appendChild(o); });
     daysSel.onchange = function () { saveOptions({ '枠を作る日数': daysSel.value }, function () { d.days = Number(daysSel.value); }); };
     gen.appendChild(daysSel);
-    gen.appendChild(button('毎週の枠から作る', 'ok', function () { loadSlots('generate'); }));
+    gen.appendChild(button('いま補充する', 'sub', function () { loadSlots('generate'); }));
     wk.appendChild(gen);
     var auto = el('label', 'switch');
     var cb = el('input'); cb.type = 'checkbox'; cb.checked = d.autoFill;
@@ -1284,7 +1507,7 @@
     auto.appendChild(cb);
     auto.appendChild(el('span', '', '毎日深夜に、毎週の枠から自動で補充する'));
     wk.appendChild(auto);
-    box.appendChild(wk);
+    return wk;
   }
 
   function shiftMonth(n) {
