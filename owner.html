@@ -80,7 +80,7 @@
          padding:10px 16px; border-radius:16px; font-size:14px; z-index:30; max-width:90%; text-align:center; line-height:1.5;}
   label.f{display:block; font-size:13px; font-weight:700; margin:12px 0 4px;}
   label.f small{font-weight:400; color:var(--gray); margin-left:4px;}
-  input[type=text], input[type=date], input[type=search], select, textarea{
+  input[type=text], input[type=date], input[type=search], input[type=email], select, textarea{
     width:100%; font-family:inherit; font-size:16px; color:var(--navy); background:#fff;
     border:1.5px solid var(--border); border-radius:10px; padding:10px 12px;}
   textarea{line-height:1.6; resize:vertical;}
@@ -159,6 +159,32 @@
   .fieldrow{display:flex; justify-content:space-between; align-items:center; background:#fff; border:1.5px solid var(--border);
             border-radius:10px; padding:8px 12px; margin-bottom:6px; font-size:14px;}
   .fieldrow button{background:none; border:none; color:var(--red); font-family:inherit; font-size:13px; cursor:pointer;}
+
+  /* 枠 */
+  .calhead{display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;}
+  .calnav{background:#fff; border:1.5px solid var(--border); border-radius:10px; width:44px; height:36px; font-size:20px;
+          color:var(--navy); cursor:pointer;}
+  .calnav:disabled{opacity:.3;}
+  .cal{display:grid; grid-template-columns:repeat(7,1fr); gap:4px;}
+  .calwd{text-align:center; font-size:11px; color:var(--gray);}
+  .calwd.sun{color:var(--red);} .calwd.sat{color:#3B5B9A;}
+  .calcell{min-height:58px; background:#fff; border:1.5px solid var(--border); border-radius:8px; padding:3px 2px;
+           display:flex; flex-direction:column; align-items:center; gap:2px; font-family:inherit; color:var(--navy); cursor:pointer;}
+  .calcell.blank{background:transparent; border:none;}
+  .calcell.past{opacity:.35; cursor:default;}
+  .calcell.hol{background:#EFEDE8;}
+  .calcell.today .num{background:var(--navy); color:#fff; border-radius:999px; padding:0 6px;}
+  .calcell.sel{border-color:var(--orange); box-shadow:0 0 0 2px var(--orange-l);}
+  .calcell .num{font-size:13px; font-weight:700;}
+  .calcell .tag{font-size:10px; border-radius:4px; padding:0 4px; line-height:1.5;}
+  .t-open{background:var(--sage-l); color:#3F5E3F;} .t-taken{background:var(--orange-l); color:#9A5A1C;} .t-hol{background:#D8D4CC; color:#555;}
+  .tilde{align-self:center; color:var(--gray);}
+  .addline select{flex:1; width:auto; padding:10px 6px; font-size:15px;}
+  .wkrow{display:flex; gap:10px; align-items:flex-start; border-top:1px solid #F0EADF; padding:8px 0;}
+  .wkrow:first-of-type{border-top:none;}
+  .wkday{flex:0 0 22px; padding-top:7px;}
+  .switch{display:flex; gap:8px; align-items:center; font-size:14px; margin-top:12px;}
+  .switch input{width:20px; height:20px;}
 </style>
 </head>
 <body>
@@ -171,6 +197,7 @@
 </header>
 <nav class="nav hidden" id="nav">
   <button type="button" data-sec="bookings">予約<span class="n hidden" id="n-nav"></span></button>
+  <button type="button" data-sec="slots">枠</button>
   <button type="button" data-sec="customers">お客さま</button>
   <button type="button" data-sec="settings">設定</button>
 </nav>
@@ -189,6 +216,11 @@
         <button class="tab" type="button" data-tab="past">過去30日</button>
       </div>
       <div id="list"></div>
+    </section>
+
+    <!-- 枠 -->
+    <section id="sec-slots" class="hidden">
+      <div id="slotbox"></div>
     </section>
 
     <!-- お客さま -->
@@ -221,8 +253,18 @@
       </div>
 
       <div class="block">
+        <h3>お知らせとキャンセル</h3>
+        <div id="optbox"></div>
+      </div>
+
+      <div class="block hidden" id="adminblock">
+        <h3>mireiさんの登録（管理者だけに表示）</h3>
+        <div id="adminbox"></div>
+      </div>
+
+      <div class="block">
         <h3>連絡文</h3>
-        <div class="hint">確定・お断りのときに、ここの文が下書きとして出ます。送る前にその場で書き換えることもできます。</div>
+        <div class="hint">受付・確定・前日・お断りのときに送る文です。確定とお断りは下書きとして出るので、送る前にその場で書き換えることもできます。受付と前日のお知らせは自動で送られます（同じ種類が複数あるときは一番上の文）。</div>
         <div id="tpls"></div>
         <button class="textbtn" type="button" id="tpl-defaults">おすすめの文を入れ直す（消したものだけ戻ります）</button>
       </div>
@@ -264,8 +306,8 @@
   // =================
 
   var ST = { NEW: '未確認', OK: '確定', CANCEL: 'キャンセル' };
-  var KINDS = ['確定（来店）', '確定（遠隔）', 'お断り・キャンセル'];
-  var PLACEHOLDERS = ['お名前', '日時', 'メニュー', '料金', '住所', '駐車場', '遠隔の受け方'];
+  var KINDS = ['受付のお知らせ', '確定（来店）', '確定（遠隔）', '前日リマインド（来店）', '前日リマインド（遠隔）', 'お断り・キャンセル'];
+  var PLACEHOLDERS = ['お名前', '日時', 'メニュー', '料金', '住所', '駐車場', '遠隔の受け方', '予約確認ページ'];
   var TAGS = ['すべて', 'リピーター', '新規', 'はじめて', 'ご無沙汰', '次の予約あり', '気をつけることあり'];
   var state = { data: null, sec: 'bookings', tab: null, busy: false, filter: 'すべて', panel: null, reloading: false };
 
@@ -385,10 +427,12 @@
     [].forEach.call(document.querySelectorAll('.nav button'), function (t) {
       t.classList.toggle('selected', t.getAttribute('data-sec') === state.sec);
     });
-    ['bookings', 'customers', 'settings'].forEach(function (s) { show('sec-' + s, state.sec === s); });
+    ['bookings', 'slots', 'customers', 'settings'].forEach(function (s) { show('sec-' + s, state.sec === s); });
     renderBookings();
     renderCustomers();
     renderSettings();
+    renderOptions();
+    if (state.sec === 'slots') { if (state.slotData) renderSlots(); else loadSlots('list'); }
   }
 
   // =====================================================================
@@ -475,6 +519,9 @@
     if (b.confirm) {
       c.appendChild(el('div', /送信済み/.test(b.confirm) ? 'sent' : 'alert', '連絡：' + b.confirm));
     }
+    if (b.remind) {
+      c.appendChild(el('div', /送信済み|なし/.test(b.remind) ? 'sent' : 'alert', '前日のお知らせ：' + b.remind));
+    }
 
     if (!b.past) {
       var btns = el('div', 'btns');
@@ -499,7 +546,8 @@
       '日時': b.dateLabel + ' ' + b.start + (b.end ? '〜' + b.end : ''),
       'メニュー': b.menu,
       '料金': yen(b.price),
-      '住所': shop['住所'], '駐車場': shop['駐車場'], '遠隔の受け方': shop['遠隔の受け方']
+      '住所': shop['住所'], '駐車場': shop['駐車場'], '遠隔の受け方': shop['遠隔の受け方'],
+      '予約確認ページ': state.data.myPageUrl
     };
     return String(tpl || '').replace(/\{([^{}]+)\}/g, function (m, k) {
       if (!(k in v)) return m;
@@ -1054,8 +1102,294 @@
     }).catch(function (e) { state.busy = false; apiError(e); });
   }
 
+  // =====================================================================
+  // 枠（カレンダー・休み・毎週の枠）
+  // =====================================================================
+  var WD_SUN = ['日', '月', '火', '水', '木', '金', '土'];
+  var WD_MON = ['月', '火', '水', '木', '金', '土', '日'];
+
+  function timeOptions(sel, from, to, selected) {
+    sel.innerHTML = '';
+    for (var m = from; m <= to; m += 30) {
+      var t = ('0' + Math.floor(m / 60)).slice(-2) + ':' + ('0' + (m % 60)).slice(-2);
+      var o = el('option', '', t); o.value = t; if (t === selected) o.selected = true; sel.appendChild(o);
+    }
+    return sel;
+  }
+  function plus60(t) {
+    var p = t.split(':'); var m = Number(p[0]) * 60 + Number(p[1]) + 60;
+    if (m > 23 * 60 + 30) m = 23 * 60 + 30;
+    return ('0' + Math.floor(m / 60)).slice(-2) + ':' + ('0' + (m % 60)).slice(-2);
+  }
+  function ymd(y, m, d) { return y + '-' + ('0' + m).slice(-2) + '-' + ('0' + d).slice(-2); }
+  function dayLabel(ds) {
+    var p = ds.split('-').map(Number);
+    return p[1] + '月' + p[2] + '日(' + WD_SUN[new Date(p[0], p[1] - 1, p[2]).getDay()] + ')';
+  }
+
+  function loadSlots(op, extra, done) {
+    if (state.busy) return;
+    state.busy = true;
+    if (!state.slotData) $('slotbox').innerHTML = '<div class="loading">枠を読み込んでいます…</div>';
+    var payload = extra || {};
+    payload.op = op || 'list';
+    api('ownerSlotOp', payload).then(function (res) {
+      state.busy = false;
+      if (!res || !res.ok) { toast((res && res.message) || 'うまくいきませんでした。', 5000); if (!state.slotData) $('slotbox').innerHTML = ''; return; }
+      state.slotData = res;
+      if (!state.calMonth) state.calMonth = res.today.slice(0, 7);
+      if (!state.calDay) state.calDay = res.today;
+      renderSlots();
+      if (res.message) toast(res.message, 5000);
+      if (done) done();
+    }).catch(function (e) { state.busy = false; apiError(e); });
+  }
+
+  function renderSlots() {
+    var box = $('slotbox');
+    var d = state.slotData;
+    box.innerHTML = '';
+    if (!d) return;
+    var byDay = {}, hol = {};
+    d.slots.forEach(function (s) { (byDay[s.date] = byDay[s.date] || []).push(s); });
+    d.holidays.forEach(function (h) { hol[h.date] = h.memo || '休み'; });
+    var bookingOf = {};
+    (state.data ? state.data.bookings : []).forEach(function (b) { bookingOf[b.id] = b; });
+
+    // --- カレンダー ---
+    var cal = el('div', 'block');
+    var head = el('div', 'calhead');
+    var ym = state.calMonth.split('-').map(Number);
+    var minM = d.today.slice(0, 7);
+    var last = new Date(new Date(d.today + 'T12:00:00').getTime() + 62 * 86400000);
+    var maxM = last.getFullYear() + '-' + ('0' + (last.getMonth() + 1)).slice(-2);
+    var prev = button('‹', 'calnav', function () { shiftMonth(-1); });
+    var next = button('›', 'calnav', function () { shiftMonth(1); });
+    prev.disabled = state.calMonth <= minM; next.disabled = state.calMonth >= maxM;
+    head.appendChild(prev);
+    head.appendChild(el('b', '', ym[0] + '年' + ym[1] + '月'));
+    head.appendChild(next);
+    cal.appendChild(head);
+    var grid = el('div', 'cal');
+    WD_SUN.forEach(function (w, i) { grid.appendChild(el('div', 'calwd' + (i === 0 ? ' sun' : i === 6 ? ' sat' : ''), w)); });
+    var first = new Date(ym[0], ym[1] - 1, 1).getDay();
+    var days = new Date(ym[0], ym[1], 0).getDate();
+    for (var i = 0; i < first; i++) grid.appendChild(el('div', 'calcell blank'));
+    for (var dd = 1; dd <= days; dd++) {
+      (function (ds, dayNum) {
+        var list = byDay[ds] || [];
+        var open = list.filter(function (s) { return s.open; }).length;
+        var taken = list.length - open;
+        var past = ds < d.today;
+        var c = el('button', 'calcell' + (past ? ' past' : '') + (hol[ds] ? ' hol' : '') + (ds === state.calDay ? ' sel' : '') + (ds === d.today ? ' today' : ''));
+        c.type = 'button';
+        c.disabled = past;
+        c.appendChild(el('span', 'num', String(dayNum)));
+        if (hol[ds]) c.appendChild(el('span', 'tag t-hol', '休'));
+        if (open) c.appendChild(el('span', 'tag t-open', '空' + open));
+        if (taken) c.appendChild(el('span', 'tag t-taken', '予' + taken));
+        c.onclick = function () { state.calDay = ds; renderSlots(); };
+        grid.appendChild(c);
+      })(ymd(ym[0], ym[1], dd), dd);
+    }
+    cal.appendChild(grid);
+    var legend = el('div', 'hint', '空＝空き枠の数　予＝予約が入っている枠の数　休＝休みの日');
+    cal.appendChild(legend);
+    box.appendChild(cal);
+
+    // --- 選んだ日 ---
+    var ds = state.calDay;
+    var dayBox = el('div', 'block');
+    var t = el('h3', '', dayLabel(ds) + (hol[ds] ? '（休み）' : ''));
+    dayBox.appendChild(t);
+    var list = byDay[ds] || [];
+    if (!list.length) dayBox.appendChild(el('div', 'hint', hol[ds] ? 'この日は休みです。' : 'この日の枠はまだありません。'));
+    list.forEach(function (s) {
+      var r = el('div', 'fieldrow');
+      var l = el('span', '', s.start + '〜' + s.end + '　');
+      if (s.open) {
+        l.appendChild(el('span', 'badge b-ok', '空き'));
+      } else {
+        var b = bookingOf[s.bookingId];
+        l.appendChild(el('span', 'badge b-new', b ? b.name + ' 様（' + b.status + '）' : '予約あり'));
+      }
+      r.appendChild(l);
+      if (s.open) {
+        r.appendChild(button('消す', '', function () {
+          if (!confirmInline(r, s.start + 'の枠を消しますか？')) return;
+          loadSlots('delete', { date: ds, start: s.start });
+        }));
+      }
+      dayBox.appendChild(r);
+    });
+    if (!hol[ds]) {
+      var add = el('div', 'addline');
+      var st = timeOptions(el('select'), 6 * 60, 22 * 60, list.length ? plus60(list[list.length - 1].start) : '10:00');
+      var en = timeOptions(el('select'), 6 * 60 + 30, 23 * 60 + 30, plus60(st.value));
+      st.onchange = function () { timeOptions(en, 6 * 60 + 30, 23 * 60 + 30, plus60(st.value)); };
+      add.appendChild(st); add.appendChild(el('span', 'tilde', '〜')); add.appendChild(en);
+      add.appendChild(button('枠を追加', 'ok', function () { loadSlots('add', { date: ds, start: st.value, end: en.value }); }));
+      dayBox.appendChild(add);
+    }
+    var holBtn = button(hol[ds] ? 'この日の休みを取り消す' : 'この日を休みにする（空き枠は消えます）', 'textbtn', function () {
+      if (!hol[ds] && !confirmInline(holBtn, 'この日を休みにしますか？')) return;
+      loadSlots('holiday', { date: ds, on: !hol[ds] });
+    });
+    dayBox.appendChild(holBtn);
+    box.appendChild(dayBox);
+
+    // --- 毎週の枠 ---
+    var wk = el('div', 'block');
+    wk.appendChild(el('h3', '', '毎週の枠'));
+    wk.appendChild(el('div', 'hint', 'ここに決めた曜日・時間で、下のボタンからまとめて枠を作れます。休みの日は飛ばします。'));
+    var tpl = d.template.slice();
+    WD_MON.forEach(function (w) {
+      var items = tpl.filter(function (x) { return x.wd === w; });
+      var row = el('div', 'wkrow');
+      row.appendChild(el('b', 'wkday', w));
+      var chips = el('div', 'chips');
+      if (!items.length) chips.appendChild(el('span', 'hint', 'なし'));
+      items.forEach(function (x) {
+        var ch = button(x.start + '〜' + x.end + ' ×', 'chip', function () {
+          if (!confirmInline(ch, w + ' ' + x.start + ' を毎週の枠から外しますか？')) return;
+          loadSlots('template', { rows: tpl.filter(function (y) { return y !== x; }) });
+        });
+        chips.appendChild(ch);
+      });
+      row.appendChild(chips);
+      wk.appendChild(row);
+    });
+    var addw = el('div', 'addline');
+    var wsel = el('select');
+    WD_MON.forEach(function (w) { var o = el('option', '', w + '曜'); o.value = w; wsel.appendChild(o); });
+    var ws = timeOptions(el('select'), 6 * 60, 22 * 60, '10:00');
+    var we = timeOptions(el('select'), 6 * 60 + 30, 23 * 60 + 30, '11:00');
+    ws.onchange = function () { timeOptions(we, 6 * 60 + 30, 23 * 60 + 30, plus60(ws.value)); };
+    addw.appendChild(wsel); addw.appendChild(ws); addw.appendChild(el('span', 'tilde', '〜')); addw.appendChild(we);
+    addw.appendChild(button('追加', 'ok', function () {
+      loadSlots('template', { rows: tpl.concat([{ wd: wsel.value, start: ws.value, end: we.value }]) });
+    }));
+    wk.appendChild(addw);
+
+    var gen = el('div', 'addline');
+    var daysSel = el('select');
+    [7, 14, 21, 28, 30, 45, 60].forEach(function (n) { var o = el('option', '', n + '日分'); o.value = String(n); if (n === d.days) o.selected = true; daysSel.appendChild(o); });
+    daysSel.onchange = function () { saveOptions({ '枠を作る日数': daysSel.value }, function () { d.days = Number(daysSel.value); }); };
+    gen.appendChild(daysSel);
+    gen.appendChild(button('毎週の枠から作る', 'ok', function () { loadSlots('generate'); }));
+    wk.appendChild(gen);
+    var auto = el('label', 'switch');
+    var cb = el('input'); cb.type = 'checkbox'; cb.checked = d.autoFill;
+    cb.onchange = function () { saveOptions({ '枠を毎日自動で補充': cb.checked ? 'はい' : 'いいえ' }, function () { d.autoFill = cb.checked; }); };
+    auto.appendChild(cb);
+    auto.appendChild(el('span', '', '毎日深夜に、毎週の枠から自動で補充する'));
+    wk.appendChild(auto);
+    box.appendChild(wk);
+  }
+
+  function shiftMonth(n) {
+    var p = state.calMonth.split('-').map(Number);
+    var dt = new Date(p[0], p[1] - 1 + n, 1);
+    state.calMonth = dt.getFullYear() + '-' + ('0' + (dt.getMonth() + 1)).slice(-2);
+    var first = state.calMonth + '-01';
+    state.calDay = first < state.slotData.today ? state.slotData.today : first;
+    renderSlots();
+  }
+
+  // =====================================================================
+  // お知らせ・キャンセル・オーナー登録（設定）
+  // =====================================================================
+  function saveOptions(opts, after) {
+    if (state.busy) return;
+    state.busy = true;
+    api('ownerSaveOptions', { options: opts }).then(function (res) {
+      state.busy = false;
+      if (!res || !res.ok) { toast((res && res.message) || '保存できませんでした。', 5000); return; }
+      state.data.options = res.options;
+      state.data.notify = res.notify;
+      renderOptions();
+      toast('保存しました。');
+      if (after) after();
+    }).catch(function (e) { state.busy = false; apiError(e); });
+  }
+
+  function renderOptions() {
+    var o = state.data.options || {};
+    var n = state.data.notify || {};
+    var box = $('optbox');
+    box.innerHTML = '';
+    var rem = selectOf(['はい', 'いいえ'], o['お客さまへの前日リマインド'] || 'はい', function (v) { return v === 'はい' ? '送る' : '送らない'; });
+    var hour = selectOf(['9', '10', '11', '12', '13', '14', '15', '16', '17', '18', '19', '20', '21'], o['前日リマインドを送る時刻'] || '18', function (v) { return v + '時台'; });
+    var cut = selectOf(['3', '6', '12', '24', '48', '72'], o['お客さまがキャンセルできる締切（時間前）'] || '24', function (v) { return '予約の' + v + '時間前まで'; });
+    var meth = selectOf(['LINE', 'メール', '両方'], o['mireiさんへの通知方法'] || 'LINE', function (v) { return v === '両方' ? 'LINEとメールの両方' : v; });
+    var mail = input(o['mireiさんの通知メール'] || '', 'email');
+    mail.placeholder = 'mirei@example.com';
+    box.appendChild(field('お客さまへの前日のお知らせ', rem, '確定した予約の前日にLINEで送ります'));
+    box.appendChild(field('前日のお知らせを送る時間', hour));
+    box.appendChild(field('お客さまが自分でキャンセルできる締切', cut, '過ぎたらトークで連絡してもらいます'));
+    box.appendChild(field('mireiさんへの通知', meth, '新しい予約・キャンセルなど'));
+    box.appendChild(el('div', 'hint', 'メールにすると、LINEの送信数（月200通まで）を節約できます。'));
+    var mailWrap = field('通知を受け取るメールアドレス', mail);
+    box.appendChild(mailWrap);
+    function toggleMail() { mailWrap.classList.toggle('hidden', meth.value === 'LINE'); }
+    meth.onchange = toggleMail; toggleMail();
+    box.appendChild(el('div', 'hint', 'メールは、このシステムを作ったGoogleアカウント（Gmail）から送られます。'));
+    var st = el('div', n.method === 'LINE' && !n.ownerIdSet ? 'warn' : 'hint',
+      '今の通知先：' + (n.method === '両方' ? 'LINEとメール' : n.method) +
+      (n.method !== 'メール' ? (n.ownerIdSet ? '（mireiさんのLINE 登録済み）' : '（mireiさんのLINEが未登録のため、LINEの通知は届きません）') : ''));
+    st.style.marginTop = '10px';
+    box.appendChild(st);
+    box.appendChild(button('お知らせの設定を保存', 'bigbtn ok', function () {
+      var m = mail.value.trim();
+      if (meth.value !== 'LINE' && !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(m)) { toast('メールアドレスを確認してください。'); return; }
+      saveOptions({ 'お客さまへの前日リマインド': rem.value, '前日リマインドを送る時刻': hour.value,
+        'お客さまがキャンセルできる締切（時間前）': cut.value, 'mireiさんへの通知方法': meth.value, 'mireiさんの通知メール': m });
+    }));
+    var test = button('mireiさんへテスト通知を送る', 'bigbtn sub', function () {
+      if (state.busy) return;
+      state.busy = true;
+      api('ownerTestNotify', {}).then(function (res) {
+        state.busy = false;
+        toast(res && res.ok ? (res.sent ? '送りました（' + res.label + '）' : '送れませんでした（' + res.label + '）') : ((res && res.message) || '送れませんでした。'), 6000);
+      }).catch(function (e) { state.busy = false; apiError(e); });
+    });
+    box.appendChild(test);
+
+    var adm = $('adminbox');
+    adm.innerHTML = '';
+    show('adminblock', !!state.data.isAdmin);
+    if (state.data.isAdmin) {
+      adm.appendChild(el('div', n.ownerIdSet ? 'hint' : 'warn', n.ownerIdSet ? 'mireiさんのLINEは登録済みです。変えるときだけ下に入れてください。' :
+        'まだ登録されていません。mireiさんにこのページを開いてもらうと「オーナー専用です」の画面にIDが出ます。そのIDを下に貼ってください。'));
+      var idIn = input('');
+      idIn.placeholder = 'U から始まる33文字';
+      adm.appendChild(field('mireiさんのLINEユーザーID', idIn));
+      adm.appendChild(button('登録する', 'bigbtn ok', function () {
+        var v = idIn.value.trim();
+        if (!/^U[0-9a-f]{32}$/.test(v)) { toast('IDの形が正しくありません（Uで始まる33文字）。'); return; }
+        if (state.busy) return;
+        state.busy = true;
+        api('ownerSetOwnerId', { ownerId: v }).then(function (res) {
+          state.busy = false;
+          if (!res || !res.ok) { toast((res && res.message) || '登録できませんでした。', 5000); return; }
+          state.data.notify = res.notify;
+          renderOptions();
+          toast('登録しました。「テスト通知を送る」で届くか確かめてください。', 6000);
+        }).catch(function (e) { state.busy = false; apiError(e); });
+      }));
+    }
+  }
+
+  function selectOf(values, current, labelFn) {
+    var s = el('select');
+    values.forEach(function (v) { var o = el('option', '', labelFn ? labelFn(v) : v); o.value = v; if (v === current) o.selected = true; s.appendChild(o); });
+    if (values.indexOf(current) < 0 && current) { var o = el('option', '', labelFn ? labelFn(current) : current); o.value = current; o.selected = true; s.appendChild(o); }
+    return s;
+  }
+
   function go(sec) {
     state.sec = sec;
+    if (sec === 'slots') state.slotData = null; // 開くたびに最新を読む
     renderAll();
     window.scrollTo(0, 0);
   }
