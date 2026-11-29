@@ -59,6 +59,19 @@
   #done dt{display:inline-block; width:76px; color:var(--sage); font-weight:700;}
   #done dd{display:inline; margin:0;}
   #done dd::after{content:""; display:block;}
+  .linkbtn{display:block; width:100%; text-align:center; background:#fff; border:1.5px solid var(--border); border-radius:12px;
+           padding:11px; font-size:14px; color:var(--navy); font-family:inherit; margin-bottom:16px; cursor:pointer;}
+  .bk{background:var(--paper); border:1.5px solid var(--border); border-radius:14px; padding:14px; margin-bottom:10px;}
+  .bk .when{font-size:17px; font-weight:700;}
+  .bk .what{font-size:14px; margin-top:4px;}
+  .bk .st{display:inline-block; font-size:12px; font-weight:700; padding:2px 10px; border-radius:999px; margin-top:8px;}
+  .st-ok{background:var(--sage-l); color:#3F5E3F;} .st-new{background:var(--orange-l); color:#9A5A1C;}
+  .bk .row{display:flex; gap:8px; margin-top:12px;}
+  .bk .row button{flex:1; padding:11px 4px; border-radius:10px; font-size:15px; font-weight:700; font-family:inherit; cursor:pointer;}
+  .btn-ng{background:#fff; color:#A33B2A; border:1.5px solid #A33B2A;}
+  .btn-sub{background:#fff; color:var(--navy); border:1.5px solid var(--border);}
+  .btn-ok{background:#A33B2A; color:#fff; border:none;}
+  .msg{background:var(--sage-l); border-radius:10px; padding:10px 12px; font-size:14px; line-height:1.6; margin-bottom:12px;}
   button.secondary{
     width:100%; margin-top:16px; padding:14px; font-size:16px; font-family:inherit;
     background:#fff; color:var(--navy); border:1.5px solid var(--navy); border-radius:14px; cursor:pointer;
@@ -68,7 +81,7 @@
 <body>
 <header>
   <div class="shop">熊本市西区｜人生開華サロンmirei</div>
-  <h1>ご予約フォーム</h1>
+  <h1 id="title">ご予約フォーム</h1>
 </header>
 
 <main>
@@ -78,6 +91,7 @@
 
   <div id="form-area" class="hidden">
     <div class="banner" id="banner"></div>
+    <button class="linkbtn" id="to-my" type="button">ご予約の確認・キャンセルはこちら</button>
 
     <h2>メニュー</h2>
     <select id="menu"></select>
@@ -114,6 +128,13 @@
     <div class="error" id="error" role="alert"></div>
     <button class="submit" id="submit" type="button" disabled>準備しています…</button>
     <p class="note" style="margin-top:12px;">送信時点では「予約リクエスト」です。内容を確認のうえ、確定のご連絡をLINEでお送りします。<span id="place-note">詳しい場所・駐車場は確定時にご案内します。</span></p>
+  </div>
+
+  <div id="my" class="hidden">
+    <div class="msg hidden" id="my-msg"></div>
+    <div id="my-list"></div>
+    <p class="note" id="my-note"></p>
+    <button class="secondary" id="to-form" type="button">新しく予約する</button>
   </div>
 
   <div id="done" class="hidden">
@@ -383,18 +404,132 @@
     window.scrollTo(0, 0);
   }
 
+  // ---------- ご予約の確認・キャンセル（?view=my） ----------
+  function getView() {
+    var q = new URLSearchParams(location.search);
+    if (q.get('view')) return q.get('view');
+    var ls = q.get('liff.state');
+    if (ls) { try { return new URLSearchParams(decodeURIComponent(ls).replace(/^[^?]*\?/, '')).get('view') || ''; } catch (e) { return ''; } }
+    return '';
+  }
+
+  function myRequestId() {
+    return (window.crypto && crypto.randomUUID) ? crypto.randomUUID() : 'c' + Date.now().toString(36) + Math.random().toString(36).slice(2, 12);
+  }
+
+  function showMy(message) {
+    state.view = 'my';
+    $('title').textContent = 'ご予約の確認';
+    show('loading', false); show('form-area', false); show('done', false); show('fatal', false); show('my', true);
+    var msg = $('my-msg');
+    msg.textContent = message || '';
+    msg.classList.toggle('hidden', !message);
+    var box = $('my-list');
+    if (!state.lineOk) {
+      box.innerHTML = '';
+      var e = document.createElement('div');
+      e.className = 'empty';
+      e.textContent = 'ご予約の確認は、LINEアプリから開いてください（公式LINEのトークやメニューのリンクから開けます）。';
+      box.appendChild(e);
+      return;
+    }
+    box.innerHTML = '<div class="loading">読み込んでいます…</div>';
+    apiPost('myBookings', { idToken: liff.getIDToken() }).then(function (res) {
+      box.innerHTML = '';
+      if (!res || !res.ok) {
+        var e = document.createElement('div'); e.className = 'empty';
+        e.textContent = (res && res.message) || '読み込めませんでした。時間をおいて開き直してください。';
+        box.appendChild(e); return;
+      }
+      $('my-note').textContent = 'ご予約の' + res.cancelHours + '時間前まで、ここからキャンセルできます。それより後は、公式LINEのトークでご連絡ください。日時を変えたいときは、キャンセルしてから新しくご予約ください。';
+      if (!res.bookings.length) {
+        var e2 = document.createElement('div'); e2.className = 'empty';
+        e2.textContent = 'これからのご予約はありません。';
+        box.appendChild(e2); return;
+      }
+      res.bookings.forEach(function (b) { box.appendChild(myCard(b)); });
+    }).catch(function () {
+      box.innerHTML = '';
+      var e = document.createElement('div'); e.className = 'empty';
+      e.textContent = '通信できませんでした。電波の良いところで開き直してください。';
+      box.appendChild(e);
+    });
+  }
+
+  function myCard(b) {
+    var c = document.createElement('div'); c.className = 'bk';
+    var w = document.createElement('div'); w.className = 'when'; w.textContent = b.dateLabel + ' ' + b.start + (b.end ? '〜' + b.end : '');
+    var m = document.createElement('div'); m.className = 'what'; m.textContent = b.menu + '　' + yen(b.price) + '（現金）';
+    var st = document.createElement('span'); st.className = 'st ' + (b.status === '確定' ? 'st-ok' : 'st-new');
+    st.textContent = b.status === '確定' ? '確定' : '確認中（確定のご連絡をお待ちください）';
+    c.appendChild(w); c.appendChild(m); c.appendChild(st);
+    var row = document.createElement('div'); row.className = 'row';
+    if (b.canCancel) {
+      var cb = document.createElement('button'); cb.type = 'button'; cb.className = 'btn-ng'; cb.textContent = 'この予約をキャンセルする';
+      cb.onclick = function () {
+        row.innerHTML = '';
+        var q = document.createElement('p'); q.className = 'note'; q.style.width = '100%'; q.style.margin = '0 0 4px';
+        q.textContent = '本当にキャンセルしますか？';
+        var no = document.createElement('button'); no.type = 'button'; no.className = 'btn-sub'; no.textContent = 'やめる';
+        var yes = document.createElement('button'); yes.type = 'button'; yes.className = 'btn-ok'; yes.textContent = 'キャンセルする';
+        no.onclick = function () { c.replaceWith(myCard(b)); };
+        var rid = myRequestId();
+        yes.onclick = function () {
+          if (yes.disabled) return;
+          yes.disabled = true; no.disabled = true; yes.textContent = '処理中…';
+          apiPost('myCancel', { idToken: liff.getIDToken(), id: b.id, requestId: rid }).then(function (res) {
+            if (res && res.ok) { showMy('キャンセルしました（' + b.dateLabel + ' ' + b.start + '）。またのご予約をお待ちしております。'); return; }
+            showMy((res && res.message) || 'キャンセルできませんでした。お手数ですが、トークでご連絡ください。');
+          }).catch(function () {
+            yes.disabled = false; no.disabled = false; yes.textContent = 'キャンセルする';
+            alertBox(c, '通信できませんでした。もう一度押してください（二重に処理されることはありません）。');
+          });
+        };
+        c.insertBefore(q, row);
+        row.appendChild(no); row.appendChild(yes);
+      };
+      row.appendChild(cb);
+      c.appendChild(row);
+    } else {
+      var n = document.createElement('p'); n.className = 'note'; n.style.marginTop = '10px';
+      n.textContent = 'キャンセルの締切（' + b.deadlineLabel + '）を過ぎています。ご変更・キャンセルは、公式LINEのトークでご連絡ください。';
+      c.appendChild(n);
+    }
+    return c;
+  }
+
+  function alertBox(parent, text) {
+    var e = document.createElement('div'); e.className = 'error'; e.style.display = 'block'; e.textContent = text;
+    parent.appendChild(e);
+  }
+
+  function showForm() {
+    state.view = 'form';
+    $('title').textContent = 'ご予約フォーム';
+    show('my', false);
+    if (state.dataReady) { show('form-area', true); show('loading', false); } else show('loading', true);
+    window.scrollTo(0, 0);
+  }
+
   // ---------- 起動 ----------
   function start() {
     if (!isConfigured(API_URL)) { fatal('フォームの設定が完了していません（API_URL）。'); return; }
     $('submit').addEventListener('click', submit);
     $('menu').addEventListener('change', updatePlaceNote);
 
-    initLiff().then(function () { state.lineSettled = true; updateSubmit(); });
+    $('to-my').addEventListener('click', function () { showMy(); });
+    $('to-form').addEventListener('click', showForm);
+    if (getView() === 'my') { state.view = 'my'; $('title').textContent = 'ご予約の確認'; $('loading').textContent = '読み込んでいます…'; }
+
+    initLiff().then(function () {
+      state.lineSettled = true; updateSubmit();
+      if (getView() === 'my') showMy();
+    });
 
     apiGet('getInitialData').then(function (data) {
       if (!data || !data.ok) throw new Error((data && data.message) || 'load failed');
-      show('loading', false); show('form-area', true);
       state.dataReady = true;
+      if (state.view !== 'my') { show('loading', false); show('form-area', true); }
       render(data);
       restoreDraft();
     }).catch(function () {
